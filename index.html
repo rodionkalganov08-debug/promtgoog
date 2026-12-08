@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Battle Pass — PC Club</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Arial Narrow', 'Impact', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 50% 25%, #1E62D0 0%, #10357A 55%, #07193D 100%);
+    color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-x: hidden;
+    text-transform: uppercase;
+  }
+
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px 16px 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid #00D2FF;
+    background: linear-gradient(135deg, #0D234A, #1B4B9C);
+    box-shadow: 0 0 14px rgba(0, 210, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  .avatar-btn:active {
+    transform: scale(0.94);
+  }
+
+  .avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatar-placeholder {
+    font-size: 22px;
+    font-weight: 900;
+    color: #00D2FF;
+  }
+
+  .header-badge {
+    background: rgba(8, 18, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 10px 20px;
+    transform: skewX(-8deg);
+    backdrop-filter: blur(6px);
+  }
+
+  .header-badge-text {
+    transform: skewX(8deg);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #FFFFFF;
+  }
+
+  /* XP BLOCK */
+  .xp-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 12px;
+    background: rgba(9, 20, 48, 0.55);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    border-radius: 4px;
+    gap: 10px;
+  }
+
+  .xp-label {
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    color: #8BB8FF;
+    font-weight: 700;
+  }
+
+  .xp-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .xp-icon {
+    width: 34px;
+    height: 34px;
+    background: #00D2FF;
+    color: #07193D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    transform: skewX(-8deg);
+    box-shadow: 0 0 15px rgba(0, 210, 255, 0.6);
+  }
+
+  .xp-value {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: #FFFFFF;
+    text-shadow: 0 0 18px rgba(0, 210, 255, 0.55);
+  }
+
+  .test-xp-btn {
+    background: rgba(0, 210, 255, 0.15);
+    border: 1px solid #00D2FF;
+    color: #00D2FF;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transform: skewX(-6deg);
+    transition: background 0.15s;
+  }
+
+  .test-xp-btn:active {
+    background: rgba(0, 210, 255, 0.35);
+  }
+
+  /* MAIN CTA BUTTON */
+  .main-bp-btn {
+    width: 100%;
+    background: linear-gradient(180deg, #FFF000 0%, #F2D600 100%);
+    color: #0A0E17;
+    border: none;
+    padding: 20px 16px;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transform: skewX(-6deg);
+    box-shadow: 0 6px 24px rgba(245, 230, 0, 0.35);
+    transition: transform 0.12s ease, filter 0.15s ease;
+    position: relative;
+  }
+
+  .main-bp-btn span {
+    display: inline-block;
+    transform: skewX(6deg);
+  }
+
+  .main-bp-btn:active {
+    transform: skewX(-6deg) scale(0.97);
+    filter: brightness(1.08);
+  }
+
+  /* QUESTS SECTION */
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #BFD7FF;
+    margin-bottom: -10px;
+  }
+
+  .quests-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .quest-card {
+    background: rgba(10, 22, 50, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: 1 / 1.08;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .quest-card:active {
+    transform: scale(0.96);
+    border-color: #F5E600;
+  }
+
+  .quest-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .quest-icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .quest-name {
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.4px;
+    color: #FFFFFF;
+  }
+
+  .quest-reward {
+    background: #00D2FF;
+    color: #07193D;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+    padding: 4px 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .quest-card.featured .quest-reward {
+    background: #F5E600;
+  }
+
+  /* BOTTOM NAVIGATION */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(6, 14, 32, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+  }
+
+  .nav-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #A7C2EE;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    padding: 12px 4px;
+    cursor: pointer;
+    transform: skewX(-6deg);
+    transition: all 0.15s ease;
+  }
+
+  .nav-btn span {
+    display: inline-block;
+    transform: skewX(6deg);
+  }
+
+  .nav-btn.active {
+    background: #FFFFFF;
+    color: #0A0E17;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+  }
+
+  .nav-btn.exit-btn {
+    color: #FF6B6B;
+  }
+
+  /* MODALS & TOAST */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 10, 24, 0.85);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(180deg, #133575 0%, #0A1C42 100%);
+    border: 2px solid #00D2FF;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #F5E600;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 8px;
+  }
+
+  .modal-text {
+    font-size: 15px;
+    line-height: 1.4;
+    color: #E2EEFF;
+    text-transform: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .profile-row span:first-child {
+    color: #8BB8FF;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-group label {
+    font-size: 13px;
+    color: #8BB8FF;
+    letter-spacing: 0.5px;
+  }
+
+  .input-group input {
+    background: rgba(5, 12, 28, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    padding: 10px 12px;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .input-group input:focus {
+    border-color: #F5E600;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-yellow {
+    flex: 1;
+    background: #F5E600;
+    color: #0A0E17;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .btn-dark {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #F5E600;
+    color: #0A0E17;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    transition: transform 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+
+<div id="toast" class="toast">УВЕДОМЛЕНИЕ</div>
+
+<div class="container">
+  <!-- HEADER -->
+  <header class="header">
+    <button class="avatar-btn" id="openProfileBtn" aria-label="Профиль">
+      <span class="avatar-placeholder" id="avatarInitial">И</span>
+    </button>
+    <div class="header-badge">
+      <div class="header-badge-text">BATTLE PASS</div>
+    </div>
+  </header>
+
+  <!-- XP DISPLAY -->
+  <section class="xp-section">
+    <div class="xp-label">ТЕКУЩИЙ ОПЫТ СЕЗОНА</div>
+    <div class="xp-display">
+      <div class="xp-icon">⚡</div>
+      <div class="xp-value" id="xpValue">0 XP</div>
+    </div>
+    <button class="test-xp-btn" id="addXpBtn">+50 XP (ТЕСТ)</button>
+  </section>
+
+  <!-- MAIN BATTLE PASS BUTTON -->
+  <button class="main-bp-btn" id="mainBpBtn">
+    <span>BATTLE PASS</span>
+  </button>
+
+  <!-- QUESTS SQUARES -->
+  <div class="section-title">ЕЖЕДНЕВНЫЕ ЗАДАНИЯ</div>
+  <section class="quests-grid">
+    <div class="quest-card" data-title="КУПИТЬ 3 ЧАСА" data-desc="Пополни игровой баланс в клубе от 3 часов в будний день с 12:00 до 17:00 и отправь фото чека в бота." data-reward="+100 XP">
+      <div class="quest-body">
+        <div class="quest-icon">🎮</div>
+        <div class="quest-name">КУПИТЬ 3 ЧАСА</div>
+      </div>
+      <div class="quest-reward">+100 XP</div>
+    </div>
+
+    <div class="quest-card featured" data-title="ПРИВЕСТИ ДРУГА" data-desc="Пригласи друга, который еще не зарегистрирован в LANGAME нашего клуба. Сделайте совместное фото у ресепшена и сдайте квест в боте." data-reward="+250 XP">
+      <div class="quest-body">
+        <div class="quest-icon">👥</div>
+        <div class="quest-name">ПРИВЕСТИ ДРУГА</div>
+      </div>
+      <div class="quest-reward">+250 XP</div>
+    </div>
+
+    <div class="quest-card" data-title="СНЯТЬ КЛИП" data-desc="Запиши крутой хайлайт за клубным ПК, выложи в сторис или клипы с отметкой нашего клуба и пришли скриншот в бота." data-reward="+150 XP">
+      <div class="quest-body">
+        <div class="quest-icon">🎬</div>
+        <div class="quest-name">СНЯТЬ КЛИП</div>
+      </div>
+      <div class="quest-reward">+150 XP</div>
+    </div>
+  </section>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" id="navHome"><span>ГЛАВНАЯ</span></button>
+    <button class="nav-btn" id="navQuests"><span>КВЕСТЫ</span></button>
+    <button class="nav-btn" id="navRewards"><span>НАГРАДЫ</span></button>
+    <button class="nav-btn exit-btn" id="navExit"><span>ВЫХОД</span></button>
+  </div>
+</nav>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-title">ПРОФИЛЬ ИГРОКА</div>
+    <div class="profile-row">
+      <span>ИМЯ:</span>
+      <strong id="profileName">ИГРОК</strong>
+    </div>
+    <div class="profile-row">
+      <span>TELEGRAM ID:</span>
+      <strong id="profileId">000000000</strong>
+    </div>
+    <div class="profile-row">
+      <span>НАКОПЛЕНО XP:</span>
+      <strong id="profileXp">0 XP</strong>
+    </div>
+    <div class="input-group">
+      <label for="phoneInput">НОМЕР ТЕЛЕФОНА В LANGAME:</label>
+      <input type="tel" id="phoneInput" placeholder="+7 (999) 000-00-00">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-yellow" id="savePhoneBtn">СОХРАНИТЬ</button>
+      <button class="btn-dark" id="closeProfileBtn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUEST DETAIL MODAL -->
+<div class="modal-backdrop" id="questModal">
+  <div class="modal-box">
+    <div class="modal-title" id="qModalTitle">ЗАДАНИЕ</div>
+    <div class="modal-text" id="qModalDesc">Описание задания</div>
+    <div class="profile-row">
+      <span>НАГРАДА:</span>
+      <strong style="color: #F5E600;" id="qModalReward">+100 XP</strong>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-yellow" id="closeQuestBtn">ПОНЯТНО</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentXp = parseInt(localStorage.getItem('club_bp_xp') || '0', 10);
+  let savedPhone = localStorage.getItem('club_bp_phone') || '';
+
+  const xpValueEl = document.getElementById('xpValue');
+  const profileXpEl = document.getElementById('profileXp');
+  const phoneInputEl = document.getElementById('phoneInput');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, 2400);
+  }
+
+  function updateXpUI() {
+    xpValueEl.textContent = currentXp + ' XP';
+    profileXpEl.textContent = currentXp + ' XP';
+  }
+
+  updateXpUI();
+  phoneInputEl.value = savedPhone;
+
+  // Telegram WebApp integration (safe fallback if script not loaded externally)
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (user) {
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+      document.getElementById('profileName').textContent = fullName || 'ИГРОК';
+      document.getElementById('profileId').textContent = user.id;
+      if (user.photo_url) {
+        document.getElementById('openProfileBtn').innerHTML = '<img src="' + user.photo_url + '" alt="Avatar">';
+      } else if (user.first_name) {
+        document.getElementById('avatarInitial').textContent = user.first_name.charAt(0).toUpperCase();
+      }
+    }
+  }
+
+  // Test +50 XP button
+  document.getElementById('addXpBtn').addEventListener('click', () => {
+    currentXp += 50;
+    localStorage.setItem('club_bp_xp', currentXp);
+    updateXpUI();
+    showToast('+50 XP НАЧИСЛЕНО!');
+  });
+
+  // Main Battle Pass button
+  document.getElementById('mainBpBtn').addEventListener('click', () => {
+    showToast('РАЗДЕЛ BATTLE PASS СКОРО ОТКРОЕТСЯ!');
+  });
+
+  // Profile Modal
+  const profileModal = document.getElementById('profileModal');
+  document.getElementById('openProfileBtn').addEventListener('click', () => {
+    profileModal.classList.add('open');
+  });
+  document.getElementById('closeProfileBtn').addEventListener('click', () => {
+    profileModal.classList.remove('open');
+  });
+  document.getElementById('savePhoneBtn').addEventListener('click', () => {
+    savedPhone = phoneInputEl.value.trim();
+    localStorage.setItem('club_bp_phone', savedPhone);
+    profileModal.classList.remove('open');
+    showToast('НОМЕР LANGAME СОХРАНЕН');
+  });
+
+  // Quest Cards & Modal
+  const questModal = document.getElementById('questModal');
+  document.querySelectorAll('.quest-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.getElementById('qModalTitle').textContent = card.dataset.title;
+      document.getElementById('qModalDesc').textContent = card.dataset.desc;
+      document.getElementById('qModalReward').textContent = card.dataset.reward;
+      questModal.classList.add('open');
+    });
+  });
+  document.getElementById('closeQuestBtn').addEventListener('click', () => {
+    questModal.classList.remove('open');
+  });
+
+  // Bottom Navigation
+  document.getElementById('navHome').addEventListener('click', () => {
+    showToast('ВЫ НА ГЛАВНОЙ СТРАНИЦЕ');
+  });
+  document.getElementById('navQuests').addEventListener('click', () => {
+    showToast('РАЗДЕЛ В РАЗРАБОТКЕ');
+  });
+  document.getElementById('navRewards').addEventListener('click', () => {
+    showToast('РАЗДЕЛ В РАЗРАБОТКЕ');
+  });
+  document.getElementById('navExit').addEventListener('click', () => {
+    if (tg) {
+      tg.close();
+    } else {
+      showToast('ЗАКРЫТИЕ MINI APP (РАБОТАЕТ В TELEGRAM)');
+    }
+  });
+</script>
+</body>
+</html>
